@@ -1,3 +1,5 @@
+import os
+
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
@@ -11,9 +13,13 @@ def create_manager():
     to execute once on startup:
     this function will call in online_shop/urls.py
     """
-    if not User.objects.filter(email="manager@example.com").first():
+    email = os.environ.get("MANAGER_EMAIL")
+    password = os.environ.get("MANAGER_PASSWORD")
+    if not email or not password:
+        return
+    if not User.objects.filter(email=email).first():
         user = User.objects.create_user(
-            "manager@example.com", 'shop manager' ,'managerpass1234'
+            email, 'shop manager', password
         )
         # give this user manager role
         user.is_manager = True
